@@ -1,26 +1,24 @@
-# OneDrive Idle Shutdown
+# xdrive-idle-shutdown
 
-Script PowerShell permettant de surveiller l'activité du processus **OneDrive** afin de déclencher l'extinction automatique du PC lorsque l'activité descend sous un seuil défini pendant plusieurs contrôles consécutifs.
+Utilitaire léger pour Windows permettant de surveiller l'activité d'entrée/sortie disque (`IO Data Bytes/sec`) de **Microsoft OneDrive** et **Google Drive pour ordinateur (`GoogleDriveFS`)**, et d'éteindre automatiquement le PC une fois la synchronisation stabilisée.
 
 ## Fonctionnement
 
-Le script vérifie périodiquement si le processus `OneDrive` est actif, puis mesure son débit d'E/S (`\Process(OneDrive*)\IO Data Bytes/sec`) via `Get-Counter` :
+L'outil interroge à intervalle régulier les compteurs de performance Windows (`\Process(OneDrive*)\IO Data Bytes/sec` et `\Process(GoogleDriveFS*)\IO Data Bytes/sec`) et additionne leur débit global :
 
-1. Tant que le débit mesuré reste inférieur au seuil (`$idleThresholdIoBytesPerSec`), le compteur d'inactivité s'incrémente (`1/4`, `2/4`, etc.).
-2. Si un pic d'activité dépasse le seuil, le compteur est remis à `0`.
-3. Une fois le nombre de contrôles inactifs requis atteint (`$requiredIdleChecks`), le script lance la procédure d'extinction (ou affiche un message de simulation en mode test).
-4. Si le processus `OneDrive` n'est plus actif, la boucle s'interrompt et passe à l'étape suivante.
+1. Tant que le débit cumulé reste supérieur ou égal au seuil défini (par défaut **15 Ko/s**), le compteur d'inactivité est maintenu à `0`.
+2. Dès que le débit repasse sous le seuil, le compteur de vérifications consécutives s'incrémente (par défaut **4 contrôles** espacés de **15 secondes**, soit environ 1 minute de calme).
+3. Une fois l'activité stabilisée (ou si aucun des deux clients n'est actif), un compte à rebours de sécurité (par défaut **10 secondes**) précède l'extinction du PC.
 
 ## Prérequis
 
-- **Système :** Windows 10 / Windows 11
-- **Shell :** Windows PowerShell (`5.1`+)
-- **Droits :** Droits suffisants pour exécuter `Stop-Computer` en mode production
+- **Windows 10 / 11**
+- **Microsoft OneDrive** et/ou **Google Drive pour ordinateur** (`GoogleDriveFS.exe`)
 
-## Installation et utilisation
+## Utilisation
 
-1. Enregistrez le script sous le nom `code.ps1` (par exemple dans `C:\Users\<utilisateur>\Desktop\code.ps1`) avec l'encodage **UTF-8 avec BOM** pour conserver l'affichage correct des caractères accentués dans la console.
-2. Créez un raccourci Windows pointant vers :
+Téléchargez `xdrive-idle-shutdown.exe` depuis la page [Releases](../../releases) (ou utilisez directement le script `xdrive-idle-shutdown.ps1`).
 
-```text
-C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -ExecutionPolicy Bypass -File ".\code.ps1"
+### Exécution
+
+Lancer xdrive-idle-shutdown.exe
